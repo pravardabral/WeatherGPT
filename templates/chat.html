@@ -1,62 +1,168 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="chat-container mx-auto">
-    
-    <!-- Top Header -->
-    <div class="glass-header d-flex justify-content-between align-items-center">
-        <div>
-            <h5 class="mb-0 fw-bold"><i class="fa-solid fa-cloud-sun-rain"></i> WeatherGPT</h5>
-            <small>AI Meteorological Assistant</small>
-        </div>
-        <div>
-            <!-- Settings Modal Trigger -->
-            <button class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#settingsModal">
-                <i class="fa-solid fa-gear"></i>
-            </button>
-        </div>
-    </div>
+<div class="main-wrapper container-fluid py-2 py-lg-3 px-lg-4">
+    <div class="row h-100 justify-content-center g-3">
 
-    <!-- Chat Messages Area -->
-    <div id="chat-box" class="chat-box mt-3">
-        {% if not history %}
-            <div class="text-center mt-5 text-light opacity-75">
-                <i class="fa-solid fa-bolt fa-3x mb-3"></i>
-                <p>Hello! Ask me about the weather, forecasts, or crop advisories.</p>
-            </div>
-        {% endif %}
-        
-        {% for msg in history %}
-            <div class="d-flex {{ 'justify-content-end' if msg.role == 'user' else 'justify-content-start' }} mb-3">
-                <div class="msg-bubble {{ 'user-bubble' if msg.role == 'user' else 'ai-bubble' }}">
-                    {{ msg.content|safe }}
+        <!-- LEFT PANEL: Desktop Weather Metrics & Robot Mascot (Hidden on Mobile) -->
+        <div class="col-lg-3 d-none d-lg-flex flex-column gap-3 h-100">
+            <!-- Local Live Card -->
+            <div class="glass-panel p-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <span class="badge bg-primary bg-opacity-75 text-white mb-1"><i class="bi bi-geo-alt-fill"></i>
+                            Local Radar</span>
+                        <h4 class="mb-0 fw-bold" id="metric-location">Current Area</h4>
+                    </div>
+                    <i id="metric-icon" class="bi bi-cloud-sun-fill text-warning fs-1"></i>
+                </div>
+                <div class="display-5 fw-bold my-2" id="metric-temp">--°C</div>
+                <p class="text-white-50 small mb-3" id="metric-condition">Detecting conditions...</p>
+
+                <hr class="border-secondary my-2">
+
+                <div class="row g-2 text-center pt-1">
+                    <div class="col-6">
+                        <div class="metric-box p-2 rounded">
+                            <small class="text-white-50 d-block">Feels Like</small>
+                            <span class="fw-semibold" id="metric-feels">--°C</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric-box p-2 rounded">
+                            <small class="text-white-50 d-block">Humidity</small>
+                            <span class="fw-semibold" id="metric-humidity">--%</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-        {% endfor %}
-    </div>
 
-    <!-- Input Area -->
-    <div class="input-area glass-panel p-2 mt-3 d-flex align-items-center">
-        <input type="text" id="userInput" class="form-control me-2" placeholder="Ask weather in Delhi..." autocomplete="off">
-        <button id="sendBtn" class="btn btn-primary rounded-circle"><i class="fa-solid fa-paper-plane"></i></button>
-    </div>
+            <!-- Visual Weather Mascot Stage -->
+            <div
+                class="glass-panel p-3 flex-grow-1 d-flex flex-column align-items-center justify-content-between text-center overflow-hidden">
+                <div class="w-100 d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0 text-white-50"><i class="bi bi-stars me-1 text-info"></i> Mood</h6>
+                    <span id="mascot-status-badge" class="badge bg-secondary">Syncing...</span>
+                </div>
 
+                <!-- Dynamic Image Mascot Container -->
+                <div id="mascot-container" class="my-auto d-flex justify-content-center align-items-center w-100 h-100">
+                    <div class="spinner-border text-light" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+
+                <p id="mascot-caption" class="small text-white-50 mt-2 mb-0">Analyzing atmospheric vibes...</p>
+            </div>
+        </div>
+
+        <!-- CENTER PANEL: Main Conversational Assistant -->
+        <div class="col-12 col-lg-6 d-flex flex-column h-100 mobile-chat-col">
+            <!-- Header Bar -->
+            <div class="glass-panel d-flex justify-content-between align-items-center mb-2 px-3 py-2 flex-shrink-0">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-cloud-sun text-warning fs-3"></i>
+                    <div>
+                        <h5 class="mb-0 fw-bold text-white">WeatherGPT</h5>
+                        <small class="text-white-50">AI Meteorological Intelligence</small>
+                    </div>
+                </div>
+                <button class="btn btn-outline-light btn-sm rounded-circle" data-bs-toggle="modal"
+                    data-bs-target="#settingsModal">
+                    <i class="bi bi-gear-fill"></i>
+                </button>
+            </div>
+
+            <!-- Chat Message Feed -->
+            <div id="chat-box" class="chat-box flex-grow-1 overflow-auto rounded p-2 mb-2">
+                {% if not history %}
+                <div class="text-center mt-5 text-white-50">
+                    <i class="bi bi-lightning-charge fs-1 mb-2"></i>
+                    <p>Ask about live weather, NWP forecasts, or crop advisories.</p>
+                </div>
+                {% endif %}
+
+                {% for msg in history %}
+                <div class="d-flex {{ 'justify-content-end' if msg.role == 'user' else 'justify-content-start' }} mb-3">
+                    <div class="msg-bubble {{ 'user-bubble' if msg.role == 'user' else 'ai-bubble' }}">
+                        {{ msg.content|safe }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Input Box -->
+            <div class="glass-panel p-2 flex-shrink-0 pb-safe">
+                <div class="input-group">
+                    <input type="text" id="userInput"
+                        class="form-control text-white bg-transparent border-0 shadow-none"
+                        placeholder="Ask about rain, wind, or farming advisory..." autocomplete="off">
+                    <button id="sendBtn" class="btn btn-primary rounded-circle ms-2" type="button">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="col-lg-3 d-none d-lg-flex flex-column gap-3 h-100">
+            <div class="glass-panel p-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-shield-exclamation text-warning fs-4"></i>
+                    <h6 class="mb-0 fw-bold">Disaster Early Warning</h6>
+                </div>
+                <p class="small text-white-50 mb-2">Monsoon active. Check local bulletins for squall updates.</p>
+                <button class="btn btn-sm btn-outline-warning w-100 rounded-pill quick-chip-btn"
+                    data-query="Are there any severe weather alerts for my area today?">
+                    <i class="bi bi-bell-fill me-1"></i> Check Active Warnings
+                </button>
+            </div>
+
+            <!-- NEW: Climate Trend & History Panel -->
+            <div class="glass-panel p-3 flex-grow-1 d-flex flex-column">
+                <h6 class="fw-bold mb-3"><i class="bi bi-graph-up-arrow text-info me-2"></i>Historical & Climate Trend
+                </h6>
+
+                <div class="flex-grow-1 position-relative w-100" style="min-height: 180px;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+
+                <p class="small text-white-50 mt-3 mb-0 text-center">10-Day Temperature Variance (°C)</p>
+            </div>
+        </div>
+
+    </div>
 </div>
-
 <!-- Settings Modal -->
 <div class="modal fade" id="settingsModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content text-dark">
-      <div class="modal-header">
-        <h5 class="modal-title">Settings</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <p class="text-muted small">Your API key is securely loaded from the backend environment.</p>
-        <hr>
-        <button id="clearBtn" class="btn btn-danger w-100">Clear Chat History</button>
-      </div>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-dark rounded-4 shadow-lg border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="bi bi-sliders2 me-2"></i>Settings</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+
+                <!-- Theme Toggle -->
+                <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded-3">
+                    <div class="fw-semibold">
+                        <i class="bi bi-moon-stars me-2"></i> Theme Appearance
+                    </div>
+                    <div class="form-check form-switch fs-5 mb-0">
+                        <input class="form-check-input cursor-pointer" type="checkbox" role="switch" id="themeToggle">
+                        <label class="form-check-label fs-6 ms-1" for="themeToggle" id="themeLabel">Dark</label>
+                    </div>
+                </div>
+
+                <div class="alert alert-success d-flex align-items-center" role="alert">
+                    <i class="bi bi-shield-check me-2 fs-4"></i>
+                    <div>API key is securely configured in backend environment.</div>
+                </div>
+                <button id="clearBtn" class="btn btn-danger w-100 rounded-pill">
+                    <i class="bi bi-trash3 me-1"></i> Clear Chat History
+                </button>
+            </div>
+        </div>
     </div>
-  </div>
 </div>
 {% endblock %}

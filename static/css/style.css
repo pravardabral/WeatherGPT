@@ -1,74 +1,175 @@
-/* Background & Mobile Layout */
+/* --- 1. Viewport Locking --- */
 body {
-    background: linear-gradient(rgba(10, 15, 29, 0.75), rgba(10, 15, 29, 0.88)), 
-                url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=1200&q=80') no-repeat center center fixed;
-    background-size: cover;
+    background-color: #0b1120;
     color: #fff;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
+    height: 100dvh; /* Dynamic viewport height */
+    width: 100vw;
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Completely prevents the whole page from scrolling */
+    transition: background-image 1.2s ease-in-out;
 }
 
-.chat-container {
-    max-width: 500px;
+.main-wrapper {
+    height: 100dvh;
     width: 100%;
-    height: 100vh;
     display: flex;
     flex-direction: column;
-    padding: 15px;
+    overflow: hidden;
 }
 
-/* Glassmorphism Elements */
-.glass-header, .glass-panel {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 16px;
-    padding: 15px;
+/* --- 2. Flexbox Scroll Fixes --- */
+.row.h-100 {
+    flex: 1;
+    min-height: 0; /* Crucial: stops the row from expanding past the screen */
 }
 
-/* Chat Feed */
+.mobile-chat-col {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0; /* Crucial: forces child elements to respect boundaries */
+}
+
 .chat-box {
-    flex-grow: 1;
+    flex: 1 1 auto;
     overflow-y: auto;
-    padding-right: 5px;
+    min-height: 0; /* Forces this specific box to scroll instead of stretching */
+    padding-right: 6px;
 }
-.chat-box::-webkit-scrollbar { width: 4px; }
-.chat-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
 
-.msg-bubble {
-    max-width: 80%;
-    padding: 10px 15px;
+/* Use padding instead of margin for safe area to prevent overflow */
+.pb-safe {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+}
+
+/* --- 3. Custom Scrollbar --- */
+.chat-box::-webkit-scrollbar { width: 5px; }
+.chat-box::-webkit-scrollbar-thumb { 
+    background: rgba(255, 255, 255, 0.2); 
+    border-radius: 10px; 
+}
+
+/* --- 4. Glassmorphic UI --- */
+.glass-panel {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 18px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.metric-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* --- 5. Message Bubbles --- */
+.msg-bubble {
+    max-width: 85%;
+    padding: 12px 18px;
     font-size: 0.95rem;
-    line-height: 1.4;
+    line-height: 1.5;
+    word-wrap: break-word;
 }
 
 .user-bubble {
-    background: #0d6efd;
+    background-color: #0d6efd;
     color: white;
-    border-bottom-right-radius: 4px;
+    border-radius: 18px 18px 4px 18px;
 }
 
 .ai-bubble {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(30, 41, 59, 0.85);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-bottom-left-radius: 4px;
+    color: #f1f5f9;
+    border-radius: 18px 18px 18px 4px;
 }
 
-/* Input Area */
-.input-area {
-    border-radius: 30px;
-    padding-left: 20px !important;
+/* --- 6. Buttons & Mascot --- */
+.quick-chip-btn {
+    border-color: rgba(255, 255, 255, 0.2);
+    transition: all 0.2s ease;
 }
-.input-area input {
-    background: transparent;
-    border: none;
-    color: white;
-    box-shadow: none !important;
+.quick-chip-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.4);
 }
-.input-area input::placeholder {
-    color: rgba(255, 255, 255, 0.6);
+
+.mascot-img {
+    max-width: 100%;
+    max-height: 180px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+    animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* Light Mode Overrides */
+body.light-mode {
+    color: #1e293b;
+}
+
+body.light-mode .glass-panel {
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .text-white, 
+body.light-mode .text-white-50 {
+    color: #334155 !important;
+}
+
+body.light-mode .ai-bubble {
+    background: rgba(255, 255, 255, 0.9);
+    color: #1e293b;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+body.light-mode .metric-box {
+    background: rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .form-control {
+    color: #1e293b !important;
+}
+
+body.light-mode .form-control::placeholder {
+    color: #94a3b8;
+}
+
+body.light-mode .quick-chip-btn {
+    color: #1e293b;
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+body.light-mode .quick-chip-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+/* --- Input Text Visibility Fixes --- */
+
+/* Force white text in Dark Mode */
+#userInput {
+    color: #ffffff !important;
+}
+#userInput::placeholder {
+    color: rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Force dark text in Light Mode */
+body.light-mode #userInput {
+    color: #1e293b !important;
+    background-color: transparent !important;
+}
+body.light-mode #userInput::placeholder {
+    color: #64748b !important;
 }
