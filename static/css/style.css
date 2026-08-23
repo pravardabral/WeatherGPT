@@ -173,3 +173,12 @@ body.light-mode #userInput {
 body.light-mode #userInput::placeholder {
     color: #64748b !important;
 }
+
+.btn-danger .bi-mic-fill {
+    animation: pulseMic 1.5s infinite;
+}
+@keyframes pulseMic {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.1); }
+    100% { opacity: 1; transform: scale(1); }
+}

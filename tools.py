@@ -37,3 +37,24 @@ def get_coordinates(city_name: str) -> dict:
         lat, lon = city_coordinates[city]
         return {"latitude": lat, "longitude": lon}
     return {"error": f"Coordinates for '{city_name}' not found."}
+
+def get_location_name(latitude: float, longitude: float) -> str:
+    """Resolves approximate city/town/region name from coordinates."""
+    try:
+        url = f"https://nominatim.openstreetmap.org/reverse?lat={latitude}&lon={longitude}&format=json"
+        headers = {"User-Agent": "WeatherGPT-App/1.0"}
+        response = requests.get(url, headers=headers, timeout=4)
+        if response.status_code == 200:
+            address = response.json().get("address", {})
+            return (
+                address.get("city")
+                or address.get("town")
+                or address.get("village")
+                or address.get("suburb")
+                or address.get("county")
+                or address.get("state")
+                or "your area"
+            )
+    except Exception:
+        pass
+    return "your area"

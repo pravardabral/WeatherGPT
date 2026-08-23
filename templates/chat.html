@@ -94,6 +94,10 @@
             <!-- Input Box -->
             <div class="glass-panel p-2 flex-shrink-0 pb-safe">
                 <div class="input-group">
+                    <button id="micBtn" class="btn btn-outline-light rounded-circle me-2" type="button"
+                        title="Tap to Speak">
+                        <i class="bi bi-mic-fill"></i>
+                    </button>
                     <input type="text" id="userInput"
                         class="form-control text-white bg-transparent border-0 shadow-none"
                         placeholder="Ask about rain, wind, or farming advisory..." autocomplete="off">
@@ -112,7 +116,7 @@
                     <h6 class="mb-0 fw-bold">Disaster Early Warning</h6>
                 </div>
                 <p class="small text-white-50 mb-2">Monsoon active. Check local bulletins for squall updates.</p>
-                <button class="btn btn-sm btn-outline-warning w-100 rounded-pill quick-chip-btn"
+                <button id="warningBtn" class="btn btn-sm btn-outline-warning w-100 rounded-pill quick-chip-btn"
                     data-query="Are there any severe weather alerts for my area today?">
                     <i class="bi bi-bell-fill me-1"></i> Check Active Warnings
                 </button>
