@@ -1,0 +1,74 @@
+/* Background & Mobile Layout */
+body {
+    background: linear-gradient(rgba(10, 15, 29, 0.75), rgba(10, 15, 29, 0.88)), 
+                url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=1200&q=80') no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-container {
+    max-width: 500px;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+}
+
+/* Glassmorphism Elements */
+.glass-header, .glass-panel {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 15px;
+}
+
+/* Chat Feed */
+.chat-box {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+.chat-box::-webkit-scrollbar { width: 4px; }
+.chat-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
+
+.msg-bubble {
+    max-width: 80%;
+    padding: 10px 15px;
+    border-radius: 18px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.user-bubble {
+    background: #0d6efd;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.ai-bubble {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom-left-radius: 4px;
+}
+
+/* Input Area */
+.input-area {
+    border-radius: 30px;
+    padding-left: 20px !important;
+}
+.input-area input {
+    background: transparent;
+    border: none;
+    color: white;
+    box-shadow: none !important;
+}
+.input-area input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}

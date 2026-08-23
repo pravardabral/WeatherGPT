@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="chat-container mx-auto">
+    
+    <!-- Top Header -->
+    <div class="glass-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0 fw-bold"><i class="fa-solid fa-cloud-sun-rain"></i> WeatherGPT</h5>
+            <small>AI Meteorological Assistant</small>
+        </div>
+        <div>
+            <!-- Settings Modal Trigger -->
+            <button class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Chat Messages Area -->
+    <div id="chat-box" class="chat-box mt-3">
+        {% if not history %}
+            <div class="text-center mt-5 text-light opacity-75">
+                <i class="fa-solid fa-bolt fa-3x mb-3"></i>
+                <p>Hello! Ask me about the weather, forecasts, or crop advisories.</p>
+            </div>
+        {% endif %}
+        
+        {% for msg in history %}
+            <div class="d-flex {{ 'justify-content-end' if msg.role == 'user' else 'justify-content-start' }} mb-3">
+                <div class="msg-bubble {{ 'user-bubble' if msg.role == 'user' else 'ai-bubble' }}">
+                    {{ msg.content|safe }}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area glass-panel p-2 mt-3 d-flex align-items-center">
+        <input type="text" id="userInput" class="form-control me-2" placeholder="Ask weather in Delhi..." autocomplete="off">
+        <button id="sendBtn" class="btn btn-primary rounded-circle"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+
+</div>
+
+<!-- Settings Modal -->
+<div class="modal fade" id="settingsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-dark">
+      <div class="modal-header">
+        <h5 class="modal-title">Settings</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">Your API key is securely loaded from the backend environment.</p>
+        <hr>
+        <button id="clearBtn" class="btn btn-danger w-100">Clear Chat History</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
