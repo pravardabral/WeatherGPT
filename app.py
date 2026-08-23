@@ -196,19 +196,10 @@ def voice_command():
         db.session.add(new_ai_msg)
         db.session.commit()
 
-        # 5. Convert AI Text to Speech (TTS)
-        tts = gTTS(text=ai_response, lang='hi', slow=False)
-        audio_dir = os.path.join(app.static_folder, 'audio')
-        os.makedirs(audio_dir, exist_ok=True)
-        
-        audio_filename = f"response_{session_id}.mp3"
-        audio_path = os.path.join(audio_dir, audio_filename)
-        tts.save(audio_path)
-
+        # 5. Return only the text (TTS is now handled by the frontend)
         return jsonify({
             "user_text": user_text,
-            "response": ai_response,
-            "audio_url": f"/static/audio/{audio_filename}"
+            "response": ai_response
         })
     except Exception as e:
         return jsonify({"error": str(e)}), 500
