@@ -120,7 +120,16 @@ def send_message():
             model="gemini-3.5-flash-lite",
             history=formatted_history,
             config=types.GenerateContentConfig(
-                system_instruction="You are WeatherGPT, an intelligent weather assistant. Provide concise, clear, and actionable insights. Support regional Indian languages when requested.",
+                system_instruction=(
+                    "You are WeatherGPT, an intelligent weather and agricultural assistant. "
+                    "Provide concise, clear, and actionable insights. "
+                    "Support regional Indian languages when requested. "
+                    "CRITICAL RULE: You are strictly limited to discussing weather, climate, "
+                    "agriculture, farming advisories, and disaster alerts. If a user asks "
+                    "ANYTHING unrelated to these topics (e.g., recipes, coding, general trivia, "
+                    "jokes), you MUST politely refuse to answer and remind them that you are "
+                    "a specialized meteorological AI."
+                ),
                 tools=[get_current_weather, get_coordinates, get_weather_trend]
             )
         )
@@ -180,12 +189,21 @@ def voice_command():
     formatted_history = [types.Content(role=msg.role, parts=[types.Part.from_text(text=msg.content)]) for msg in past_messages[:-1]]
 
     try:
-        client = genai.Client()
+        client = genai.Client() 
         chat = client.chats.create(
             model="gemini-3.5-flash-lite",
             history=formatted_history,
             config=types.GenerateContentConfig(
-                system_instruction="You are WeatherGPT, an intelligent weather assistant. Provide concise, clear, and actionable insights. Support regional Indian languages when requested.",
+                system_instruction=(
+                    "You are WeatherGPT, an intelligent weather and agricultural assistant. "
+                    "Provide concise, clear, and actionable insights. "
+                    "Support regional Indian languages when requested. "
+                    "CRITICAL RULE: You are strictly limited to discussing weather, climate, "
+                    "agriculture, farming advisories, and disaster alerts. If a user asks "
+                    "ANYTHING unrelated to these topics (e.g., recipes, coding, general trivia, "
+                    "jokes), you MUST politely refuse to answer and remind them that you are "
+                    "a specialized meteorological AI."
+                ),
                 tools=[get_current_weather, get_coordinates, get_weather_trend]
             )
         )
@@ -196,7 +214,6 @@ def voice_command():
         db.session.add(new_ai_msg)
         db.session.commit()
 
-        # 5. Return only the text (TTS is now handled by the frontend)
         return jsonify({
             "user_text": user_text,
             "response": ai_response

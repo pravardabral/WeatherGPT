@@ -1,179 +1,259 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="main-wrapper container-fluid py-2 py-lg-3 px-lg-4">
-    <div class="row h-100 justify-content-center g-3">
-
-        <!-- LEFT PANEL: Desktop Weather Metrics & Robot Mascot (Hidden on Mobile) -->
-        <div class="col-lg-3 d-none d-lg-flex flex-column gap-3 h-100">
-            <!-- Local Live Card -->
-            <div class="glass-panel p-3">
-                <div class="d-flex justify-content-between align-items-start mb-2">
+<div class="main-wrapper container-fluid p-3 p-lg-4">
+    <div class="row flex-grow-1 justify-content-center gx-3 gx-lg-4" style="min-height: 0;">
+        
+        <!-- LEFT PANEL -->
+        <div class="col-lg-3 d-none d-lg-flex flex-column gap-3 gap-lg-4" style="min-height: 0;">
+            
+            <div class="glass-panel p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <span class="badge bg-primary bg-opacity-75 text-white mb-1"><i class="bi bi-geo-alt-fill"></i>
-                            Local Radar</span>
-                        <h4 class="mb-0 fw-bold" id="metric-location">Current Area</h4>
+                        <span class="badge bg-primary text-white mb-2 fw-medium rounded-pill px-3 py-2"><i
+                                class="bi bi-geo-alt-fill me-1"></i> Local</span>
+                        <h4 class="mb-0 fw-bold tracking-tight" id="metric-location">Current Area</h4>
                     </div>
                     <i id="metric-icon" class="bi bi-cloud-sun-fill text-warning fs-1"></i>
                 </div>
-                <div class="display-5 fw-bold my-2" id="metric-temp">--°C</div>
-                <p class="text-white-50 small mb-3" id="metric-condition">Detecting conditions...</p>
-
-                <hr class="border-secondary my-2">
-
-                <div class="row g-2 text-center pt-1">
+                <div class="display-4 fw-bolder my-2 tracking-tight" id="metric-temp">--°C</div>
+                <p class="text-muted small mb-4 fw-medium" id="metric-condition">Detecting conditions...</p>
+                <div class="row g-3 text-center">
                     <div class="col-6">
-                        <div class="metric-box p-2 rounded">
-                            <small class="text-white-50 d-block">Feels Like</small>
-                            <span class="fw-semibold" id="metric-feels">--°C</span>
+                        <div class="metric-box p-3 rounded-4">
+                            <small class="text-muted fw-medium d-block mb-1">Feels Like</small>
+                            <span class="fw-bold fs-5" id="metric-feels">--°C</span>
                         </div>
                     </div>
                     <div class="col-6">
-                        <div class="metric-box p-2 rounded">
-                            <small class="text-white-50 d-block">Humidity</small>
-                            <span class="fw-semibold" id="metric-humidity">--%</span>
+                        <div class="metric-box p-3 rounded-4">
+                            <small class="text-muted fw-medium d-block mb-1">Humidity</small>
+                            <span class="fw-bold fs-5" id="metric-humidity">--%</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Visual Weather Mascot Stage -->
+            <!-- Sleek Mascot Stage -->
             <div
-                class="glass-panel p-3 flex-grow-1 d-flex flex-column align-items-center justify-content-between text-center overflow-hidden">
-                <div class="w-100 d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold mb-0 text-white-50"><i class="bi bi-stars me-1 text-info"></i> Mood</h6>
-                    <span id="mascot-status-badge" class="badge bg-secondary">Syncing...</span>
+                class="glass-panel p-4 flex-grow-1 d-flex flex-column align-items-center justify-content-between text-center overflow-hidden">
+                <div class="w-100 d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0 text-muted"><i class="bi bi-stars me-2 text-primary"></i>System Status</h6>
+                    <span id="mascot-status-badge" class="badge bg-light text-dark border">Syncing...</span>
                 </div>
-
-                <!-- Dynamic Image Mascot Container -->
                 <div id="mascot-container" class="my-auto d-flex justify-content-center align-items-center w-100 h-100">
-                    <div class="spinner-border text-light" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
+                    <div class="spinner-border text-primary" role="status"></div>
                 </div>
-
-                <p id="mascot-caption" class="small text-white-50 mt-2 mb-0">Analyzing atmospheric vibes...</p>
+                <p id="mascot-caption" class="small text-muted mt-3 mb-0 fw-medium">Analyzing atmospheric vibes...</p>
             </div>
         </div>
 
-        <!-- CENTER PANEL: Main Conversational Assistant -->
-        <div class="col-12 col-lg-6 d-flex flex-column h-100 mobile-chat-col">
-            <!-- Header Bar -->
-            <div class="glass-panel d-flex justify-content-between align-items-center mb-2 px-3 py-2 flex-shrink-0">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-cloud-sun text-warning fs-3"></i>
+        <!-- CENTER PANEL: Chat Interface -->
+        <div class="col-12 col-lg-6 d-flex flex-column mobile-chat-col" style="min-height: 0;">
+            <!-- Sleek Header with Hamburger Menu -->
+            <div class="glass-panel d-flex justify-content-between align-items-center mb-3 px-4 py-3 flex-shrink-0">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon-circle bg-primary text-white d-flex align-items-center justify-content-center rounded-circle"
+                        style="width:40px; height:40px;">
+                        <i class="bi bi-cloud-sun fs-5"></i>
+                    </div>
                     <div>
-                        <h5 class="mb-0 fw-bold text-white">WeatherGPT</h5>
-                        <small class="text-white-50">AI Meteorological Intelligence</small>
+                        <h5 class="mb-0 fw-bold tracking-tight">WeatherGPT</h5>
+                        <small class="text-muted fw-medium">Meteorological Intelligence</small>
                     </div>
                 </div>
-                <button class="btn btn-outline-light btn-sm rounded-circle" data-bs-toggle="modal"
-                    data-bs-target="#settingsModal">
-                    <i class="bi bi-gear-fill"></i>
+                <!-- Hamburger Button -->
+                <button class="btn btn-light rounded-circle shadow-sm btn-icon border" data-bs-toggle="offcanvas"
+                    data-bs-target="#mainMenu">
+                    <i class="bi bi-list fs-5"></i>
                 </button>
             </div>
 
-            <!-- Chat Message Feed -->
-            <div id="chat-box" class="chat-box flex-grow-1 overflow-auto rounded p-2 mb-2">
+            <!-- Message Feed -->
+            <div id="chat-box" class="chat-box flex-grow-1 overflow-auto rounded p-2 mb-3">
                 {% if not history %}
-                    <div class="text-center mt-5 text-white-50">
-                        <i class="bi bi-lightning-charge fs-1 mb-2"></i>
-                        <p>Ask about live weather, NWP forecasts, or crop advisories.</p>
+                <div class="text-center mt-5 px-3">
+                    <h5 class="fw-bold tracking-tight mb-4 text-muted">How can I help you today?</h5>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <!-- This button's text and query will be updated by JS once location loads -->
+                        <button id="quickLocBtn"
+                            class="btn btn-white border shadow-sm rounded-pill px-3 py-2 fw-medium text-dark quick-chip-btn"
+                            data-query="What is the weather like here today?">
+                            <i class="bi bi-geo-alt-fill text-primary me-1"></i> Local Weather
+                        </button>
+                        <button
+                            class="btn btn-white border shadow-sm rounded-pill px-3 py-2 fw-medium text-dark quick-chip-btn"
+                            data-query="Will it rain tomorrow?">
+                            <i class="bi bi-cloud-rain-fill text-info me-1"></i> Will it rain tomorrow?
+                        </button>
+                        <button
+                            class="btn btn-white border shadow-sm rounded-pill px-3 py-2 fw-medium text-dark quick-chip-btn"
+                            data-query="Are there any farming advisories for this week?">
+                            <i class="bi bi-tree-fill text-success me-1"></i> Farming Advisory
+                        </button>
                     </div>
+                </div>
                 {% endif %}
-                
+
                 {% for msg in history %}
-                    <div class="d-flex {{ 'justify-content-end' if msg.role == 'user' else 'justify-content-start align-items-end' }} mb-3">
-                        
-                        <!-- The Text Bubble -->
-                        <div class="msg-bubble {{ 'user-bubble' if msg.role == 'user' else 'ai-bubble me-2' }}">
-                            <div class="msg-content">{{ msg.content|safe }}</div>
-                        </div>
-
-                        <!-- The External Speaker Button -->
-                        {% if msg.role == 'model' %}
-                            <button class="btn btn-sm btn-link text-white-50 p-0 tts-btn flex-shrink-0 mb-1" title="Listen">
-                                <i class="bi bi-volume-up-fill fs-4"></i>
-                            </button>
-                        {% endif %}
-
+                <div
+                    class="d-flex {{ 'justify-content-end' if msg.role == 'user' else 'justify-content-start align-items-end' }} mb-4">
+                    <div class="msg-bubble {{ 'user-bubble' if msg.role == 'user' else 'ai-bubble me-2' }}">
+                        <div class="msg-content">{{ msg.content|safe }}</div>
                     </div>
+                    {% if msg.role == 'model' %}
+                    <button
+                        class="btn btn-sm btn-light rounded-circle shadow-sm text-muted p-0 tts-btn flex-shrink-0 mb-1 btn-icon"
+                        title="Listen">
+                        <i class="bi bi-volume-up-fill"></i>
+                    </button>
+                    {% endif %}
+                </div>
                 {% endfor %}
             </div>
 
-            <!-- Input Box -->
-            <div class="glass-panel p-2 flex-shrink-0 pb-safe">
-                <div class="input-group">
-                    <button id="micBtn" class="btn btn-outline-light rounded-circle me-2" type="button"
+            <!-- Input Area -->
+            <div class="glass-panel p-2 flex-shrink-0 pb-safe rounded-pill">
+                <div class="input-group align-items-center bg-white rounded-pill px-2 py-1 shadow-sm">
+                    <button id="micBtn" class="btn btn-link text-muted rounded-circle p-2" type="button"
                         title="Tap to Speak">
-                        <i class="bi bi-mic-fill"></i>
+                        <i class="bi bi-mic-fill fs-5"></i>
                     </button>
-                    <input type="text" id="userInput"
-                        class="form-control text-white bg-transparent border-0 shadow-none"
+                    <input type="text" id="userInput" class="form-control bg-transparent border-0 shadow-none fw-medium"
                         placeholder="Ask about rain, wind, or farming advisory..." autocomplete="off">
-                    <button id="sendBtn" class="btn btn-primary rounded-circle ms-2" type="button">
+                    <button id="sendBtn" class="btn btn-primary rounded-circle p-2 ms-2 btn-icon" type="button">
                         <i class="bi bi-send-fill"></i>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- RIGHT PANEL -->
-        <div class="col-lg-3 d-none d-lg-flex flex-column gap-3 h-100">
-            <div class="glass-panel p-3">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <i class="bi bi-shield-exclamation text-warning fs-4"></i>
-                    <h6 class="mb-0 fw-bold">Disaster Early Warning</h6>
+        <!-- RIGHT PANEL: Advisories & Future Forecast -->
+        <div class="col-lg-3 d-none d-lg-flex flex-column gap-3 gap-lg-4" style="min-height: 0;">
+
+            <!-- Weather Advisory Section -->
+            <div class="glass-panel p-4 position-relative overflow-hidden">
+                <div class="position-absolute top-0 end-0 opacity-25 p-3">
+                    <i class="bi bi-quote fs-1"></i>
                 </div>
-                <p class="small text-white-50 mb-2">Monsoon active. Check local bulletins for squall updates.</p>
-                <button id="warningBtn" class="btn btn-sm btn-outline-warning w-100 rounded-pill quick-chip-btn"
-                    data-query="Are there any severe weather alerts for my area today?">
-                    <i class="bi bi-bell-fill me-1"></i> Check Active Warnings
-                </button>
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-info-circle-fill text-primary fs-5"></i>
+                    <h6 class="mb-0 fw-bold tracking-tight">Weather Advisory</h6>
+                </div>
+                <p id="advisoryText" class="fw-medium text-dark mb-0 lh-lg">Analyzing current conditions to provide
+                    smart suggestions...</p>
             </div>
 
-            <!-- NEW: Climate Trend & History Panel -->
-            <div class="glass-panel p-3 flex-grow-1 d-flex flex-column">
-                <h6 class="fw-bold mb-3"><i class="bi bi-graph-up-arrow text-info me-2"></i>Historical & Climate Trend
-                </h6>
-
-                <div class="flex-grow-1 position-relative w-100" style="min-height: 180px;">
-                    <canvas id="trendChart"></canvas>
+            <!-- Future Weather Prediction Section -->
+            <div class="glass-panel p-4 flex-grow-1 d-flex flex-column">
+                <h6 class="fw-bold mb-4 tracking-tight"><i class="bi bi-calendar-event text-primary me-2"></i>Future
+                    Prediction</h6>
+                <div id="futureForecastList" class="d-flex flex-column gap-3 flex-grow-1">
+                    <!-- Javascript populates 5-day forecast here -->
+                    <div class="text-center text-muted mt-4">
+                        <div class="spinner-border spinner-border-sm" role="status"></div>
+                        <p class="small mt-2">Loading models...</p>
+                    </div>
                 </div>
-
-                <p class="small text-white-50 mt-3 mb-0 text-center">10-Day Temperature Variance (°C)</p>
             </div>
         </div>
-
     </div>
 </div>
+
+<!-- ================= MODALS & MENUS ================= -->
+
+<!-- Hamburger Offcanvas Menu -->
+<div class="offcanvas offcanvas-end rounded-start-4 border-0 shadow" tabindex="-1" id="mainMenu">
+    <div class="offcanvas-header border-bottom p-4">
+        <h5 class="offcanvas-title fw-bold"><i class="bi bi-grid-fill text-primary me-2"></i>Menu</h5>
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-4">
+        <div class="d-flex flex-column gap-3">
+            <button class="btn btn-light text-start p-3 rounded-4 fw-medium d-flex align-items-center shadow-sm"
+                data-bs-toggle="modal" data-bs-target="#climateModal" data-bs-dismiss="offcanvas">
+                <div class="icon-circle bg-info bg-opacity-10 text-info me-3 d-flex align-items-center justify-content-center rounded-circle"
+                    style="width:40px; height:40px;"><i class="bi bi-graph-up-arrow"></i></div>
+                Climate Trend Data
+            </button>
+            <button class="btn btn-light text-start p-3 rounded-4 fw-medium d-flex align-items-center shadow-sm"
+                data-bs-toggle="modal" data-bs-target="#disasterModal" data-bs-dismiss="offcanvas">
+                <div class="icon-circle bg-warning bg-opacity-10 text-warning me-3 d-flex align-items-center justify-content-center rounded-circle"
+                    style="width:40px; height:40px;"><i class="bi bi-shield-exclamation"></i></div>
+                Disaster Warnings
+            </button>
+            <button class="btn btn-light text-start p-3 rounded-4 fw-medium d-flex align-items-center shadow-sm"
+                data-bs-toggle="modal" data-bs-target="#settingsModal" data-bs-dismiss="offcanvas">
+                <div class="icon-circle bg-secondary bg-opacity-10 text-secondary me-3 d-flex align-items-center justify-content-center rounded-circle"
+                    style="width:40px; height:40px;"><i class="bi bi-gear-fill"></i></div>
+                App Settings
+            </button>
+        </div>
+    </div>
+</div>
+
 <!-- Settings Modal -->
 <div class="modal fade" id="settingsModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content text-dark rounded-4 shadow-lg border-0">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold"><i class="bi bi-sliders2 me-2"></i>Settings</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="modal-content rounded-4 shadow-lg border-0">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold">Settings</h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-
-                <!-- Theme Toggle -->
-                <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded-3">
-                    <div class="fw-semibold">
-                        <i class="bi bi-moon-stars me-2"></i> Theme Appearance
-                    </div>
+            <div class="modal-body p-4">
+                <div
+                    class="d-flex justify-content-between align-items-center mb-4 p-3 bg-light rounded-4 shadow-sm border">
+                    <div class="fw-medium text-dark"><i class="bi bi-moon-stars me-2 text-primary"></i> Dark Theme</div>
                     <div class="form-check form-switch fs-5 mb-0">
-                        <input class="form-check-input cursor-pointer" type="checkbox" role="switch" id="themeToggle">
-                        <label class="form-check-label fs-6 ms-1" for="themeToggle" id="themeLabel">Dark</label>
+                        <input class="form-check-input cursor-pointer shadow-none" type="checkbox" role="switch"
+                            id="themeToggle">
                     </div>
                 </div>
+                <button id="clearBtn" class="btn btn-danger text-white w-100 rounded-pill py-2 fw-medium shadow-sm">
+                    <i class="bi bi-trash3 me-2"></i> Clear Chat History
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
-                <div class="alert alert-success d-flex align-items-center" role="alert">
-                    <i class="bi bi-shield-check me-2 fs-4"></i>
-                    <div>API key is securely configured in backend environment.</div>
+<!-- Climate Trend Modal -->
+<div class="modal fade" id="climateModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 shadow-lg border-0">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-graph-up-arrow text-info me-2"></i>10-Day Climate Trend
+                </h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-light rounded-bottom-4">
+                <div class="position-relative w-100 bg-white p-3 rounded-4 shadow-sm border" style="height: 300px;">
+                    <canvas id="trendChart"></canvas>
                 </div>
-                <button id="clearBtn" class="btn btn-danger w-100 rounded-pill">
-                    <i class="bi bi-trash3 me-1"></i> Clear Chat History
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Disaster Warning Modal -->
+<div class="modal fade" id="disasterModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 shadow-lg border-0">
+            <div class="modal-header border-bottom p-4">
+                <h5 class="modal-title fw-bold"><i class="bi bi-shield-exclamation text-warning me-2"></i>Active
+                    Warnings</h5>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex p-4 mb-3">
+                    <i class="bi bi-exclamation-triangle-fill fs-1"></i>
+                </div>
+                <h5 class="fw-bold tracking-tight mb-2">Regional Broadcasts</h5>
+                <p class="text-muted mb-4 fw-medium">Monitor active weather alerts, monsoon squalls, and extreme
+                    temperature warnings for your region.</p>
+                <button id="warningBtn" class="btn btn-warning w-100 rounded-pill py-2 fw-bold text-dark shadow-sm"
+                    data-query="Are there any severe weather alerts for my area today?" data-bs-dismiss="modal">
+                    <i class="bi bi-search me-2"></i> Scan Bulletins Now
                 </button>
             </div>
         </div>

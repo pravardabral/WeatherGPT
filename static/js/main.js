@@ -4,248 +4,102 @@ document.addEventListener("DOMContentLoaded", () => {
     const sendBtn = document.getElementById("sendBtn");
     const micBtn = document.getElementById("micBtn");
     const clearBtn = document.getElementById("clearBtn");
-    const quickChips = document.querySelectorAll(".quick-chip-btn");
     
     const mascotContainer = document.getElementById("mascot-container");
     const mascotBadge = document.getElementById("mascot-status-badge");
     const mascotCaption = document.getElementById("mascot-caption");
+    const advisoryText = document.getElementById("advisoryText");
+    const futureForecastList = document.getElementById("futureForecastList");
 
     if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
 
-    // --- Voice Recording Logic ---
-    let mediaRecorder;
-    let audioChunks = [];
-    let isRecording = false;
-
-    if (micBtn) {
-        micBtn.addEventListener("click", toggleRecording);
+    // --- Weather Advisory Generator ---
+    function renderAdvisory(type) {
+        if(!advisoryText) return;
+        const advisories = {
+            sunny: "High UV index expected. Apply sunscreen, stay hydrated, and protect your eyes.",
+            rainy: "Precipitation active. Carry an umbrella and check local roads for waterlogging.",
+            windy: "Strong winds detected. Secure loose outdoor objects and wear a windbreaker.",
+            snowy: "Freezing temperatures. Dress in warm layers and watch for icy patches.",
+            stormy: "Severe weather active. Stay indoors, avoid windows, and unplug electronics.",
+            cloudy: "Mild overcast conditions. Perfect weather for light outdoor activities."
+        };
+        advisoryText.innerText = advisories[type] || advisories.cloudy;
     }
 
-    async function toggleRecording() {
-        if (isRecording) {
-            // Stop recording
-            mediaRecorder.stop();
-            micBtn.classList.remove("btn-danger");
-            micBtn.classList.add("btn-outline-light");
-            micBtn.innerHTML = '<i class="bi bi-mic-fill"></i>';
-            isRecording = false;
-        } else {
-            // Start recording
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream);
-                audioChunks = [];
+    // --- Future Weather Prediction List ---
+    function renderFutureForecast(dailyData) {
+        if(!futureForecastList || !dailyData.time) return;
+        futureForecastList.innerHTML = "";
+        
+        // Find tomorrow's index
+        const todayStr = new Date().toISOString().split('T')[0];
+        const startIdx = dailyData.time.findIndex(d => d > todayStr);
+        if(startIdx === -1) return;
 
-                mediaRecorder.ondataavailable = e => {
-                    if (e.data.size > 0) audioChunks.push(e.data);
-                };
+        // Grab next 4 days
+        for(let i = startIdx; i < startIdx + 4; i++) {
+            if(!dailyData.time[i]) break;
+            
+            const date = new Date(dailyData.time[i]);
+            const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+            const max = dailyData.temperature_2m_max[i];
+            const min = dailyData.temperature_2m_min[i];
+            
+            // Simple WMO to Icon mapping
+            let icon = 'bi-cloud';
+            let color = 'text-secondary';
+            const code = dailyData.weather_code[i];
+            if(code <= 1) { icon = 'bi-sun-fill'; color = 'text-warning'; }
+            else if(code <= 3) { icon = 'bi-cloud-sun-fill'; color = 'text-info'; }
+            else if(code >= 51 && code <= 65) { icon = 'bi-cloud-rain-fill'; color = 'text-primary'; }
+            else if(code >= 71 && code <= 77) { icon = 'bi-snow'; color = 'text-info'; }
+            else if(code >= 95) { icon = 'bi-cloud-lightning-rain-fill'; color = 'text-dark'; }
 
-                mediaRecorder.onstop = sendVoiceCommand;
-                mediaRecorder.start();
-                
-                isRecording = true;
-                micBtn.classList.remove("btn-outline-light");
-                micBtn.classList.add("btn-danger");
-                micBtn.innerHTML = '<i class="bi bi-mic-fill spin-icon"></i>'; // Spin animation indicates listening
-            } catch (err) {
-                console.error("Microphone access denied:", err);
-                alert("Please allow microphone access to use voice commands.");
-            }
+            const row = document.createElement("div");
+            row.className = "d-flex justify-content-between align-items-center forecast-row p-2 rounded-4";
+            row.innerHTML = `
+                <div class="fw-bold" style="width: 50px;">${dayName}</div>
+                <div><i class="bi ${icon} ${color} fs-4"></i></div>
+                <div class="fw-medium text-end" style="width: 70px;">
+                    <span class="text-dark">${max}°</span> <span class="text-muted small">${min}°</span>
+                </div>
+            `;
+            futureForecastList.appendChild(row);
         }
-    }
-
-    async function sendVoiceCommand() {
-        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-        const formData = new FormData();
-        formData.append("audio", audioBlob, "voice.webm");
-
-        const loadingId = "loading-" + Date.now();
-        appendLoading(loadingId, "Processing voice command...");
-
-        try {
-            const response = await fetch('/voice_command', {
-                method: 'POST',
-                body: formData
-            });
-            const data = await response.json();
-            
-            document.getElementById(loadingId).remove();
-
-            if (data.error) {
-                appendMessage('model', `<span class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Error: ${data.error}</span>`);
-            } else {
-                // Display Transcribed User Text
-                appendMessage('user', `<i class="bi bi-mic-fill text-white-50 me-1"></i> ` + data.user_text);
-                
-                // Display and Play AI Response
-                let formatted = data.response.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-                appendMessage('model', formatted);
-
-                if (data.error) {
-                appendMessage('model', `<span class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Error: ${data.error}</span>`);
-            } else {
-                // Display Transcribed User Text
-                appendMessage('user', `<i class="bi bi-mic-fill text-white-50 me-1"></i> ` + data.user_text);
-                
-                // Display AI Response
-                let formatted = data.response.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-                appendMessage('model', formatted);
-
-                // Note: Automatic playback logic has been removed. 
-                // The user now clicks the speaker icon generated by appendMessage() to hear the response.
-            }
-            }
-        } catch (err) {
-            document.getElementById(loadingId).remove();
-            appendMessage('model', `<span class="text-danger"><i class="bi bi-wifi-off"></i> Network error processing voice.</span>`);
-        }
-    }
-
-    // --- Native Text-to-Speech (TTS) Logic ---
-    let currentUtterance = null;
-
-    if (chatBox) {
-        chatBox.addEventListener("click", (e) => {
-            const btn = e.target.closest('.tts-btn');
-            if (!btn) return;
-
-            window.speechSynthesis.cancel();
-            
-            const icon = btn.querySelector('i');
-            if (icon.classList.contains('bi-stop-circle-fill')) {
-                resetAllTTSIcons();
-                return;
-            }
-
-            resetAllTTSIcons();
-            
-            icon.classList.replace('bi-volume-up-fill', 'bi-stop-circle-fill');
-            icon.classList.add('text-info');
-
-            const textContent = btn.closest('.d-flex').querySelector('.msg-content').innerText;
-            
-            currentUtterance = new SpeechSynthesisUtterance(textContent);
-            
-            // Language Detection Fix:
-            // Check if the text contains Devanagari script (Hindi, Marathi, etc.)
-            const hasDevanagari = /[\u0900-\u097F]/.test(textContent);
-            
-            // If regional text is detected, force Hindi TTS. Otherwise, use Indian English.
-            currentUtterance.lang = hasDevanagari ? 'hi-IN' : 'en-IN';
-            
-            // Slow down the speech slightly for better clarity
-            currentUtterance.rate = 0.95;
-            
-            currentUtterance.onend = () => resetAllTTSIcons();
-            currentUtterance.onerror = () => resetAllTTSIcons();
-
-            window.speechSynthesis.speak(currentUtterance);
-        });
-    }
-
-    function resetAllTTSIcons() {
-        document.querySelectorAll('.tts-btn i').forEach(icon => {
-            icon.classList.replace('bi-stop-circle-fill', 'bi-volume-up-fill');
-            icon.classList.remove('text-info');
-        });
-    }
-
-    // --- Helper Functions ---
-    function appendLoading(id, text) {
-        if (!chatBox) return;
-        const loadingDiv = document.createElement("div");
-        loadingDiv.id = id;
-        loadingDiv.className = "d-flex justify-content-start mb-3";
-        loadingDiv.innerHTML = `<div class="msg-bubble ai-bubble text-white-50"><i class="bi bi-arrow-repeat spin-icon"></i> ${text}</div>`;
-        
-        const style = document.createElement('style');
-        style.innerHTML = `.spin-icon { display: inline-block; animation: spin 1s linear infinite; } @keyframes spin { 100% { transform: rotate(360deg); } }`;
-        document.head.appendChild(style);
-        
-        chatBox.appendChild(loadingDiv);
-        chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function appendMessage(role, content) {
-        if (!chatBox) return;
-        
-        // align-items-end keeps the external button anchored to the bottom of the row
-        const div = document.createElement("div");
-        div.className = `d-flex mb-3 ${role === 'user' ? 'justify-content-end' : 'justify-content-start align-items-end'}`;
-        
-        // Add a small right margin (me-2) to the AI bubble to separate it from the button
-        const bubble = document.createElement("div");
-        bubble.className = `msg-bubble ${role === 'user' ? 'user-bubble' : 'ai-bubble me-2'}`;
-        bubble.innerHTML = `<div class="msg-content">${content}</div>`;
-        
-        div.appendChild(bubble);
-
-        // Append the speaker button outside the bubble as a sibling element
-        if (role === 'model') {
-            const btn = document.createElement("button");
-            btn.className = "btn btn-sm btn-link text-white-50 p-0 tts-btn flex-shrink-0 mb-1";
-            btn.title = "Listen";
-            btn.innerHTML = `<i class="bi bi-volume-up-fill fs-4"></i>`;
-            div.appendChild(btn);
-        }
-        
-        chatBox.appendChild(div);
-        chatBox.scrollTop = chatBox.scrollHeight;
     }
 
     // --- Dynamic Image Mascot Generator ---
     function renderMascot(type, imgUrl) {
         if (!mascotContainer) return;
-        let badgeText = "Chilling";
-        let badgeClass = "bg-primary";
-        let caption = "Mascot is operational";
+        let badgeText = "Active", badgeClass = "bg-primary text-white";
 
-        if (type === "sunny") {
-            badgeText = "☀️ Sunbathing";
-            badgeClass = "bg-warning text-dark";
-            caption = "Soaking up clean solar rays!";
-        } else if (type === "rainy") {
-            badgeText = "🌧️ Waterproof";
-            badgeClass = "bg-info text-dark";
-            caption = "Holding steady in the rain.";
-        } else if (type === "windy") {
-            badgeText = "💨 Hold On!";
-            badgeClass = "bg-primary text-light";
-            caption = "High wind speeds detected!";
-        } else if (type === "snowy") {
-            badgeText = "❄️ Freezing";
-            badgeClass = "bg-light text-dark";
-            caption = "Snowfall active. Stay warm!";
-        } else if (type === "stormy") {
-            badgeText = "⛈️ Storming";
-            badgeClass = "bg-dark text-white border border-secondary";
-            caption = "Thunder and lightning active! Seek shelter.";
-        } else {
-            badgeText = "☁️ Cloudy Vibe";
-            badgeClass = "bg-secondary";
-            caption = "Monitoring barometric pressure drops.";
-        }
+        if (type === "sunny") { badgeText = "☀️ Sunbathing"; badgeClass = "bg-warning text-dark border-warning"; } 
+        else if (type === "rainy") { badgeText = "🌧️ Waterproof"; badgeClass = "bg-info text-dark border-info"; } 
+        else if (type === "windy") { badgeText = "💨 Hold On!"; badgeClass = "bg-primary text-white"; } 
+        else if (type === "snowy") { badgeText = "❄️ Freezing"; badgeClass = "bg-light text-dark border"; } 
+        else if (type === "stormy") { badgeText = "⛈️ Storming"; badgeClass = "bg-dark text-white border-secondary"; } 
+        else { badgeText = "☁️ Cloudy Vibe"; badgeClass = "bg-secondary text-white"; }
 
-        mascotContainer.innerHTML = `<img src="${imgUrl}" class="mascot-img rounded-4" alt="Weather Mascot">`;
+        mascotContainer.innerHTML = `<img src="${imgUrl}" class="mascot-img" alt="Weather Mascot">`;
         if (mascotBadge) {
-            mascotBadge.className = `badge ${badgeClass}`;
+            mascotBadge.className = `badge ${badgeClass} border`;
             mascotBadge.innerText = badgeText;
-        }
-        if (mascotCaption) {
-            mascotCaption.innerText = caption;
         }
     }
 
-    // --- Theme & Background Logic ---
+    // --- Theme & Background Logic (Default Light) ---
     let currentBgUrl = "";
+    let savedTrendData = null; // Store for the modal chart
 
     function applyBackground(url) {
         if (!url) return;
         currentBgUrl = url;
-        const isLightMode = document.body.classList.contains('light-mode');
-        const overlay = isLightMode 
-            ? "linear-gradient(rgba(248, 250, 252, 0.75), rgba(248, 250, 252, 0.92))"
-            : "linear-gradient(rgba(11, 17, 32, 0.82), rgba(11, 17, 32, 0.94))";
+        const isDark = document.body.classList.contains('dark-mode');
+        // Light theme overlay is bright, dark theme overlay is dark
+        const overlay = isDark 
+            ? "linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.95))"
+            : "linear-gradient(rgba(248, 250, 252, 0.8), rgba(255, 255, 255, 0.95))";
             
         document.body.style.backgroundImage = `${overlay}, url('${url}')`;
         document.body.style.backgroundSize = "cover";
@@ -254,80 +108,63 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const themeToggle = document.getElementById("themeToggle");
-    const themeLabel = document.getElementById("themeLabel");
-
     if (themeToggle) {
-        if (localStorage.getItem("theme") === "light") {
-            document.body.classList.add("light-mode");
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark-mode");
             themeToggle.checked = true;
-            themeLabel.innerText = "Light";
         }
         themeToggle.addEventListener("change", (e) => {
             if (e.target.checked) {
-                document.body.classList.add("light-mode");
-                localStorage.setItem("theme", "light");
-                themeLabel.innerText = "Light";
-            } else {
-                document.body.classList.remove("light-mode");
+                document.body.classList.add("dark-mode");
                 localStorage.setItem("theme", "dark");
-                themeLabel.innerText = "Dark";
+            } else {
+                document.body.classList.remove("dark-mode");
+                localStorage.setItem("theme", "light");
             }
             applyBackground(currentBgUrl); 
+            if(savedTrendData) renderTrendChart(savedTrendData); // Redraw chart colors
         });
     }
 
-    // --- Climate Trend Chart Generator ---
+    // --- Climate Trend Chart (Rendered in Modal) ---
     let trendChart = null;
-
     function renderTrendChart(dailyData) {
         const ctx = document.getElementById('trendChart');
         if (!ctx) return;
         if (trendChart) trendChart.destroy();
         if (!dailyData || !dailyData.time) return;
 
-        const labels = dailyData.time.map(dateStr => {
-            const d = new Date(dateStr);
-            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-        });
-        
-        const temps = dailyData.temperature_2m_max;
-        const isLightMode = document.body.classList.contains('light-mode');
-        const gridColor = isLightMode ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.1)';
-        const textColor = isLightMode ? '#64748b' : 'rgba(255,255,255,0.6)';
+        const labels = dailyData.time.map(dateStr => new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+        const isDark = document.body.classList.contains('dark-mode');
+        const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+        const textColor = isDark ? '#94a3b8' : '#64748b';
 
         trendChart = new Chart(ctx, {
             type: 'line',
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Max Temp (°C)',
-                    data: temps,
-                    borderColor: '#38bdf8',
-                    backgroundColor: 'rgba(56, 189, 248, 0.25)',
-                    borderWidth: 2,
-                    fill: true,
-                    tension: 0.4,
-                    pointRadius: 3,
-                    pointBackgroundColor: '#0ea5e9'
+                    label: 'Max Temp (°C)', data: dailyData.temperature_2m_max,
+                    borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                    borderWidth: 3, fill: true, tension: 0.4, pointRadius: 0
                 }]
             },
             options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                        titleFont: { size: 13 },
-                        bodyFont: { size: 14, weight: 'bold' },
-                        displayColors: false
-                    }
-                },
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
                 scales: {
-                    x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
-                    y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } }
+                    x: { ticks: { color: textColor }, grid: { display: false } },
+                    y: { ticks: { color: textColor }, grid: { color: gridColor } }
                 }
             }
+        });
+    }
+
+    // Redraw chart when modal opens to fix canvas size bug
+    const climateModal = document.getElementById('climateModal');
+    if (climateModal) {
+        climateModal.addEventListener('shown.bs.modal', () => {
+            if(savedTrendData) renderTrendChart(savedTrendData);
         });
     }
 
@@ -343,12 +180,19 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data.bg_url) applyBackground(data.bg_url);
             
             if (data.location_name) {
+                // Update Top Left Metric
                 const locEl = document.getElementById("metric-location");
                 if (locEl) locEl.innerText = data.location_name;
-
+                
+                // Update Warning Modal Button
                 const warningBtn = document.getElementById("warningBtn");
-                if (warningBtn) {
-                    warningBtn.setAttribute("data-query", `Are there any severe weather alerts for ${data.location_name} today?`);
+                if (warningBtn) warningBtn.setAttribute("data-query", `Are there any severe weather alerts for ${data.location_name} today?`);
+
+                // NEW: Update Quick Chip Button in empty chat state
+                const quickLocBtn = document.getElementById("quickLocBtn");
+                if (quickLocBtn) {
+                    quickLocBtn.innerHTML = `<i class="bi bi-geo-alt-fill text-primary me-1"></i> Weather in ${data.location_name}`;
+                    quickLocBtn.setAttribute("data-query", `What is the weather in ${data.location_name}?`);
                 }
             }
 
@@ -356,15 +200,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 document.getElementById("metric-temp").innerText = `${data.temperature}°C`;
                 document.getElementById("metric-feels").innerText = `${data.apparent_temp}°C`;
                 document.getElementById("metric-humidity").innerText = `${data.humidity}%`;
-                if(document.getElementById("metric-wind")) document.getElementById("metric-wind").innerText = `${data.wind_speed} km/h`;
                 document.getElementById("metric-condition").innerText = data.condition;
-                
                 const iconEl = document.getElementById("metric-icon");
                 if (iconEl) iconEl.className = `bi ${data.icon} text-warning fs-1`;
             }
 
+            savedTrendData = data.trend_data;
             renderMascot(data.weather_type, data.mascot_url);
-            renderTrendChart(data.trend_data);
+            renderAdvisory(data.weather_type);
+            renderFutureForecast(data.trend_data);
         })
         .catch(err => {
             console.error("Telemetry error:", err);
@@ -381,7 +225,29 @@ document.addEventListener("DOMContentLoaded", () => {
         updateTelemetryAndBackground(null, null);
     }
 
-    // --- Text Chat Execution ---
+    // --- Text & Voice Chat Execution ---
+    function appendMessage(role, content) {
+        if (!chatBox) return;
+        const div = document.createElement("div");
+        div.className = `d-flex mb-4 ${role === 'user' ? 'justify-content-end' : 'justify-content-start align-items-end'}`;
+        
+        const bubble = document.createElement("div");
+        bubble.className = `msg-bubble ${role === 'user' ? 'user-bubble' : 'ai-bubble me-2'}`;
+        bubble.innerHTML = `<div class="msg-content">${content}</div>`;
+        div.appendChild(bubble);
+
+        if (role === 'model') {
+            const btn = document.createElement("button");
+            btn.className = "btn btn-sm btn-light rounded-circle shadow-sm text-muted p-0 tts-btn flex-shrink-0 mb-1 btn-icon";
+            btn.title = "Listen";
+            btn.innerHTML = `<i class="bi bi-volume-up-fill"></i>`;
+            div.appendChild(btn);
+        }
+        
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
     async function sendMessage(customPrompt = null) {
         const text = customPrompt || (userInput ? userInput.value.trim() : "");
         if (!text) return;
@@ -390,7 +256,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!customPrompt && userInput) userInput.value = "";
 
         const loadingId = "loading-" + Date.now();
-        appendLoading(loadingId, "Querying NWP models & AI...");
+        const loadingDiv = document.createElement("div");
+        loadingDiv.id = loadingId;
+        loadingDiv.className = "d-flex justify-content-start mb-4";
+        loadingDiv.innerHTML = `<div class="msg-bubble ai-bubble text-muted"><i class="bi bi-arrow-repeat spin-icon"></i> Processing...</div>`;
+        const style = document.createElement('style'); style.innerHTML = `.spin-icon { display: inline-block; animation: spin 1s linear infinite; } @keyframes spin { 100% { transform: rotate(360deg); } }`;
+        document.head.appendChild(style);
+        chatBox.appendChild(loadingDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
 
         try {
             const response = await fetch('/send_message', {
@@ -399,44 +272,97 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify({ message: text })
             });
             const data = await response.json();
-            
-            const loader = document.getElementById(loadingId);
-            if(loader) loader.remove();
+            document.getElementById(loadingId).remove();
 
-            if (data.error) {
-                appendMessage('model', `<span class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Error: ${data.error}</span>`);
-            } else {
+            if (data.error) appendMessage('model', `<span class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Error: ${data.error}</span>`);
+            else {
                 let formatted = data.response.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
                 appendMessage('model', formatted);
             }
         } catch (err) {
-            const loader = document.getElementById(loadingId);
-            if(loader) loader.remove();
-            appendMessage('model', `<span class="text-danger"><i class="bi bi-wifi-off"></i> Network error occurred.</span>`);
+            document.getElementById(loadingId).remove();
+            appendMessage('model', `<span class="text-danger"><i class="bi bi-wifi-off"></i> Network error.</span>`);
         }
     }
 
+    // Voice logic integration
+    let mediaRecorder, audioChunks = [], isRecording = false;
+    if (micBtn) micBtn.addEventListener("click", async () => {
+        if (isRecording) {
+            mediaRecorder.stop();
+            micBtn.classList.remove("text-danger");
+            micBtn.classList.add("text-muted");
+            micBtn.innerHTML = '<i class="bi bi-mic-fill fs-5"></i>';
+            isRecording = false;
+        } else {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                mediaRecorder.onstop = sendVoiceCommand;
+                mediaRecorder.start();
+                isRecording = true;
+                micBtn.classList.remove("text-muted");
+                micBtn.classList.add("text-danger");
+                micBtn.innerHTML = '<i class="bi bi-mic-fill fs-5 spin-icon"></i>'; 
+            } catch (err) { alert("Please allow microphone access."); }
+        }
+    });
+
+    async function sendVoiceCommand() {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        const formData = new FormData(); formData.append("audio", audioBlob, "voice.webm");
+        
+        const loadingId = "loading-" + Date.now();
+        const loadingDiv = document.createElement("div"); loadingDiv.id = loadingId;
+        loadingDiv.className = "d-flex justify-content-start mb-4";
+        loadingDiv.innerHTML = `<div class="msg-bubble ai-bubble text-muted"><i class="bi bi-arrow-repeat spin-icon"></i> Transcribing voice...</div>`;
+        chatBox.appendChild(loadingDiv); chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            const response = await fetch('/voice_command', { method: 'POST', body: formData });
+            const data = await response.json();
+            document.getElementById(loadingId).remove();
+            if (data.error) appendMessage('model', `<span class="text-danger">Error: ${data.error}</span>`);
+            else {
+                appendMessage('user', `<i class="bi bi-mic-fill text-muted me-1"></i> ` + data.user_text);
+                let formatted = data.response.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                appendMessage('model', formatted);
+            }
+        } catch (err) { document.getElementById(loadingId).remove(); appendMessage('model', `<span class="text-danger">Network error.</span>`); }
+    }
+
     if (sendBtn) sendBtn.addEventListener("click", () => sendMessage());
+    if (userInput) userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
     
-    if (userInput) {
-        userInput.addEventListener("keypress", (e) => {
-            if (e.key === "Enter") sendMessage();
-        });
-    }
+    // Quick buttons (like the one in Disaster Modal)
+    document.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-query]");
+        if(chip) { sendMessage(chip.getAttribute("data-query")); }
+    });
 
-    if (quickChips) {
-        quickChips.forEach(chip => {
-            chip.addEventListener("click", () => {
-                const query = chip.getAttribute("data-query");
-                sendMessage(query);
-            });
-        });
-    }
+    if (clearBtn) clearBtn.addEventListener("click", async () => { await fetch('/clear', { method: 'POST' }); location.reload(); });
 
-    if (clearBtn) {
-        clearBtn.addEventListener("click", async () => {
-            await fetch('/clear', { method: 'POST' });
-            location.reload();
+    // TTS Logic
+    if (chatBox) {
+        chatBox.addEventListener("click", (e) => {
+            const btn = e.target.closest('.tts-btn');
+            if (!btn) return;
+            window.speechSynthesis.cancel();
+            const icon = btn.querySelector('i');
+            if (icon.classList.contains('bi-stop-fill')) { resetAllTTSIcons(); return; }
+            resetAllTTSIcons();
+            icon.classList.replace('bi-volume-up-fill', 'bi-stop-fill');
+            icon.classList.add('text-primary');
+            const textContent = btn.closest('.d-flex').querySelector('.msg-content').innerText;
+            let currentUtterance = new SpeechSynthesisUtterance(textContent);
+            currentUtterance.lang = /[\u0900-\u097F]/.test(textContent) ? 'hi-IN' : 'en-IN';
+            currentUtterance.rate = 0.95;
+            currentUtterance.onend = () => resetAllTTSIcons();
+            currentUtterance.onerror = () => resetAllTTSIcons();
+            window.speechSynthesis.speak(currentUtterance);
         });
     }
+    function resetAllTTSIcons() { document.querySelectorAll('.tts-btn i').forEach(icon => { icon.classList.replace('bi-stop-fill', 'bi-volume-up-fill'); icon.classList.remove('text-primary'); }); }
 });

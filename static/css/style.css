@@ -1,13 +1,14 @@
-/* --- 1. Viewport Locking --- */
+/* --- 1. Viewport Locking & Font --- */
 body {
-    background-color: #0b1120;
-    color: #fff;
-    height: 100dvh; /* Dynamic viewport height */
+    font-family: 'Inter', sans-serif;
+    background-color: #f8fafc;
+    color: #1e293b;
+    height: 100dvh; 
     width: 100vw;
     margin: 0;
     padding: 0;
-    overflow: hidden; /* Completely prevents the whole page from scrolling */
-    transition: background-image 1.2s ease-in-out;
+    overflow: hidden; 
+    transition: background-image 1.2s ease-in-out, color 0.3s ease;
 }
 
 .main-wrapper {
@@ -18,91 +19,71 @@ body {
     overflow: hidden;
 }
 
+.tracking-tight { letter-spacing: -0.025em; }
+
 /* --- 2. Flexbox Scroll Fixes --- */
-.row.h-100 {
-    flex: 1;
-    min-height: 0; /* Crucial: stops the row from expanding past the screen */
-}
+.row.h-100 { flex: 1; min-height: 0; }
+.mobile-chat-col { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.chat-box { flex: 1 1 auto; overflow-y: auto; min-height: 0; padding-right: 8px; }
+.pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important; }
 
-.mobile-chat-col {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 0; /* Crucial: forces child elements to respect boundaries */
-}
-
-.chat-box {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    min-height: 0; /* Forces this specific box to scroll instead of stretching */
-    padding-right: 6px;
-}
-
-/* Use padding instead of margin for safe area to prevent overflow */
-.pb-safe {
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
-}
-
-/* --- 3. Custom Scrollbar --- */
+/* Custom Scrollbar */
 .chat-box::-webkit-scrollbar { width: 5px; }
-.chat-box::-webkit-scrollbar-thumb { 
-    background: rgba(255, 255, 255, 0.2); 
-    border-radius: 10px; 
-}
+.chat-box::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.15); border-radius: 10px; }
 
-/* --- 4. Glassmorphic UI --- */
+/* --- 3. Light Theme (Default Minimalist Glass) --- */
 .glass-panel {
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 18px;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
 }
 
 .metric-box {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(241, 245, 249, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
-/* --- 5. Message Bubbles --- */
+.btn-icon { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Input Styling */
+.input-group input { color: #0f172a !important; font-size: 0.95rem; }
+.input-group input::placeholder { color: #94a3b8 !important; }
+.input-group input:focus { box-shadow: none !important; }
+
+/* --- 4. Message Bubbles --- */
 .msg-bubble {
     max-width: 85%;
-    padding: 12px 18px;
+    padding: 14px 20px;
     font-size: 0.95rem;
-    line-height: 1.5;
+    line-height: 1.6;
     word-wrap: break-word;
+    font-weight: 500;
 }
 
 .user-bubble {
     background-color: #0d6efd;
     color: white;
-    border-radius: 18px 18px 4px 18px;
+    border-radius: 20px 20px 4px 20px;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.2);
 }
 
 .ai-bubble {
-    background: rgba(30, 41, 59, 0.85);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #f1f5f9;
-    border-radius: 18px 18px 18px 4px;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 20px 20px 20px 4px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
 }
 
-/* --- 6. Buttons & Mascot --- */
-.quick-chip-btn {
-    border-color: rgba(255, 255, 255, 0.2);
-    transition: all 0.2s ease;
-}
-.quick-chip-btn:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.4);
-}
-
+/* --- 5. Mascot & Utilities --- */
 .mascot-img {
     max-width: 100%;
     max-height: 180px;
     object-fit: contain;
-    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+    filter: drop-shadow(0 15px 25px rgba(0,0,0,0.1));
     animation: float 4s ease-in-out infinite;
 }
 
@@ -111,74 +92,61 @@ body {
     50% { transform: translateY(-8px); }
 }
 
-/* Light Mode Overrides */
-body.light-mode {
-    color: #1e293b;
-}
+.forecast-row { transition: background 0.2s; border: 1px solid transparent; }
+.forecast-row:hover { background: rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.05); }
 
-body.light-mode .glass-panel {
-    background: rgba(255, 255, 255, 0.75);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
-}
-
-body.light-mode .text-white, 
-body.light-mode .text-white-50 {
-    color: #334155 !important;
-}
-
-body.light-mode .ai-bubble {
-    background: rgba(255, 255, 255, 0.9);
-    color: #1e293b;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-body.light-mode .metric-box {
-    background: rgba(0, 0, 0, 0.05);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-}
-
-body.light-mode .form-control {
-    color: #1e293b !important;
-}
-
-body.light-mode .form-control::placeholder {
-    color: #94a3b8;
-}
-
-body.light-mode .quick-chip-btn {
-    color: #1e293b;
-    border-color: rgba(0, 0, 0, 0.2);
-}
-
-body.light-mode .quick-chip-btn:hover {
-    background: rgba(0, 0, 0, 0.05);
-}
-
-/* --- Input Text Visibility Fixes --- */
-
-/* Force white text in Dark Mode */
-#userInput {
-    color: #ffffff !important;
-}
-#userInput::placeholder {
-    color: rgba(255, 255, 255, 0.6) !important;
-}
-
-/* Force dark text in Light Mode */
-body.light-mode #userInput {
-    color: #1e293b !important;
-    background-color: transparent !important;
-}
-body.light-mode #userInput::placeholder {
-    color: #64748b !important;
-}
-
-.btn-danger .bi-mic-fill {
-    animation: pulseMic 1.5s infinite;
-}
+/* Microphone Animation */
+.btn-danger .bi-mic-fill { animation: pulseMic 1.5s infinite; }
 @keyframes pulseMic {
     0% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.5; transform: scale(1.1); }
     100% { opacity: 1; transform: scale(1); }
+}
+
+/* --- 6. DARK MODE OVERRIDES (Opt-in) --- */
+body.dark-mode {
+    color: #f1f5f9;
+}
+body.dark-mode .glass-panel {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+body.dark-mode .metric-box {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+body.dark-mode .text-dark { color: #f1f5f9 !important; }
+body.dark-mode .bg-light { background-color: #1e293b !important; }
+body.dark-mode .bg-white { background-color: #0f172a !important; }
+body.dark-mode .border, body.dark-mode .border-bottom { border-color: rgba(255, 255, 255, 0.1) !important; }
+body.dark-mode .offcanvas, body.dark-mode .modal-content { background-color: #0f172a; color: #fff; }
+body.dark-mode .btn-light { background-color: rgba(255, 255, 255, 0.1); color: #fff; border: none; }
+body.dark-mode .ai-bubble {
+    background: rgba(30, 41, 59, 0.9);
+    color: #f1f5f9;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+body.dark-mode .input-group { background-color: #1e293b !important; border: 1px solid rgba(255,255,255,0.1) !important; }
+body.dark-mode .input-group input { color: #f1f5f9 !important; }
+body.dark-mode .input-group input::placeholder { color: #64748b !important; }
+body.dark-mode .chat-box::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); }
+
+/* Quick Chip Buttons */
+.quick-chip-btn {
+    background-color: #ffffff;
+    transition: all 0.2s ease;
+}
+.quick-chip-btn:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1 !important;
+    transform: translateY(-1px);
+}
+body.dark-mode .quick-chip-btn {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #f1f5f9 !important;
+    border-color: rgba(255,255,255,0.1) !important;
+}
+body.dark-mode .quick-chip-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
 }
